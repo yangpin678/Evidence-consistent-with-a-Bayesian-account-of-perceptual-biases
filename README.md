@@ -104,7 +104,62 @@ run('estimate_data_analysis.m');
 
 The discrimination analysis generates plots of discrimination thresholds and cue weights. The estimation analysis generates plots of estimated slant and perceptual gain. Repeat the analyses independently for each experiment.
 
-For the Bayesian modeling and supplementary analyses, the relevant scripts are `modelFit.m` and `sigmaTest.m`. [Specify their required input files, execution order, and exact outputs. Confirm that all referenced files, including `sigma_gain_probit.xlsx` or its replacement, are included.]
+For the Bayesian modeling and supplementary analyses, the relevant scripts are `modelFit.m` and `sigmaTest.m`. 
+
+### `sigmaTest.m` — Optimization of the Bayesian prior width
+
+This script evaluates the goodness of fit of the Bayesian model across different values of the prior standard deviation ($\sigma_0$) and identifies the optimal prior width for predicting perceptual gain.
+
+**Required input file**
+
+- `data_hlm_probit.mat`: A MATLAB data file containing a table named `tbl`, which includes the following variables:
+
+| Variable | Description | Unit |
+|---|---|---|
+| `sub` | Participant identifier | Categorical identifier |
+| `threshold` | Discrimination threshold estimated from the discrimination task | Degrees |
+| `percept_gain` | Observed perceptual gain derived from the slant estimation task | Dimensionless |
+| `gain_pre` | Bayesian-predicted perceptual gain, generated or overwritten during script execution | Dimensionless |
+
+**Execution instructions**
+
+1. Set the MATLAB current working directory to the corresponding experiment folder (`Experiment1` or `Experiment2`).
+2. Ensure that `data_hlm_probit.mat` is located in the same directory as `sigmaTest.m`.
+3. Run `sigmaTest.m`.
+
+The script can be executed independently of the other analysis scripts because the required discrimination thresholds and perceptual gains are provided in `data_hlm_probit.mat`.
+
+**Analysis procedure**
+
+The script performs a grid search over 100 candidate values of the prior standard deviation, ranging from 1° to 50°. For each candidate value, Bayesian-predicted perceptual gains are calculated using the discrimination thresholds. A linear mixed-effects model is then fitted to examine the relationship between predicted and observed perceptual gains, with participant-specific random intercepts.
+
+Model performance is evaluated using the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and log-likelihood. The optimal prior standard deviation is identified according to each criterion. An AIC-based support interval is calculated using candidate values satisfying ΔAIC ≤ 2.
+
+The final linear mixed-effects model is fitted using the optimal prior standard deviation identified by AIC.
+
+**Outputs**
+
+The script produces the following numerical outputs in the MATLAB Command Window:
+
+- Optimal prior standard deviation based on AIC.
+- Optimal prior standard deviation based on BIC.
+- Optimal prior standard deviation based on log-likelihood.
+- AIC-based support interval for the prior standard deviation.
+- Summary of the final linear mixed-effects model.
+
+The script also generates two figures:
+
+1. AIC as a function of the candidate prior standard deviation, with a vertical dashed line indicating the optimal value.
+2. A scatter plot of observed perceptual gains against Bayesian-predicted perceptual gains obtained using the optimal prior standard deviation, with a dashed identity line.
+
+**Software requirements**
+
+- MATLAB
+- Statistics and Machine Learning Toolbox (`fitlme`)
+
+**File dependencies**
+
+The current version of `sigmaTest.m` uses `data_hlm_probit.mat` as its sole external data input. The previously referenced file `sigma_gain_probit.xlsx` is no longer required.
 
 ## 6. Data dictionary
 
