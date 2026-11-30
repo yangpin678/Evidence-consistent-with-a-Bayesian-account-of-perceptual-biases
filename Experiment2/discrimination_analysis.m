@@ -139,6 +139,82 @@ for sub = subjects
     end
 end
 
+%% Plot discrimination thresholds by cue condition
+
+thresholds = {mono_only_threshold, ...
+              bino_only_threshold, ...
+              cue_consistent_threshold};
+
+cue_labels = {'Texture only', 'Stereo only', 'Combined cues'};
+
+% Colors for short and long viewing distances
+colors = [0.00 0.45 0.74;
+          0.85 0.33 0.10];
+
+figure('Color', 'w', 'Position', [100 100 1100 400]);
+
+tiledlayout(1, 3, 'TileSpacing', 'compact', ...
+    'Padding', 'compact');
+
+for c = 1:3
+
+    data = thresholds{c};
+
+    % Calculate mean and SEM across participants
+    M = mean(data, 1, 'omitnan');
+    SEM = std(data, 0, 1, 'omitnan') ...
+        ./ sqrt(sum(~isnan(data), 1));
+
+    % Rows: 30 and 60 deg
+    % Columns: short and long viewing distances
+    M = reshape(M, 2, 2);
+    SEM = reshape(SEM, 2, 2);
+
+    ax(c) = nexttile;
+    hold on;
+
+    % Grouped bar plot
+    b = bar(M, 'grouped');
+
+    for d = 1:2
+
+        b(d).FaceColor = colors(d,:);
+        b(d).EdgeColor = 'none';
+
+        % Add error bars
+        errorbar(b(d).XEndPoints, M(:,d), SEM(:,d), ...
+            'k', 'LineStyle', 'none', ...
+            'LineWidth', 1.5, 'CapSize', 8, ...
+            'HandleVisibility', 'off');
+
+    end
+
+    xticks([1 2]);
+    xticklabels({'30°', '60°'});
+
+    xlabel('Simulated slant');
+    title(cue_labels{c});
+
+    if c == 1
+        ylabel('Discrimination threshold (deg)');
+    end
+
+    if c == 3
+        legend(b, {'Short distance', 'Long distance'}, ...
+            'Location', 'best', 'Box', 'off');
+    end
+
+    set(gca, 'FontSize', 14, ...
+        'LineWidth', 1.2, 'TickDir', 'out');
+
+    box off;
+
+end
+
+% Use identical y-axis limits across all subplots
+linkaxes(ax, 'y');
+
+
 % results_with_conflict_bino_short_low = fitglme(bino_short_all((bino_short_all.tex == 1 & bino_short_all.slant == 30),:),...
 %     'resp ~ slant_delta+perturb+(1|sub)','Distribution','Binomial','Link','probit','FitMethod','Laplace');
 % results_without_conflict_bino_short_low = fitglme(bino_short_all((bino_short_all.tex == 1 & bino_short_all.slant == 30 & bino_short_all.perturb==0),:),...
@@ -148,7 +224,58 @@ end
 % results_without_conflict_bino_short_high = fitglme(bino_short_all((bino_short_all.tex == 1 & bino_short_all.slant == 60 & bino_short_all.perturb==0),:),...
 %     'resp ~ slant_delta+(1|sub)','Distribution','Binomial','Link','probit','FitMethod','Laplace');
 % 
-%% 
+
+% Plot cue weights
+
+% Calculate mean and SEM across participants
+M = mean(cue_weight, 1, 'omitnan');
+
+SEM = std(cue_weight, 0, 1, 'omitnan') ...
+    ./ sqrt(sum(~isnan(cue_weight), 1));
+
+% Rows: slant (30 and 60 deg)
+% Columns: viewing distance (short and long)
+M = reshape(M, 2, 2);
+SEM = reshape(SEM, 2, 2);
+
+colors = [0.00 0.45 0.74;
+          0.85 0.33 0.10];
+
+figure('Color', 'w', 'Position', [100 100 500 400]);
+
+hold on;
+
+% Grouped bar plot
+b = bar(M, 'grouped');
+
+for d = 1:2
+
+    b(d).FaceColor = colors(d,:);
+    b(d).EdgeColor = 'none';
+
+    % Add error bars
+    errorbar(b(d).XEndPoints, M(:,d), SEM(:,d), ...
+        'k', 'LineStyle', 'none', ...
+        'LineWidth', 1.5, 'CapSize', 8, ...
+        'HandleVisibility', 'off');
+
+end
+
+
+xticks([1 2]);
+xticklabels({'30°', '60°'});
+
+xlabel('Simulated slant');
+ylabel('Cue weight');
+
+legend(b, {'Short distance', 'Long distance'}, ...
+    'Location', 'best', 'Box', 'off');
+
+set(gca, 'FontSize', 14, ...
+    'LineWidth', 1.2, 'TickDir', 'out');
+
+box off;
+%% model comparison
 
 
 data = [bino_short_all(bino_short_all.tex == 1,:);bino_long_all(bino_long_all.tex == 1,:)];
