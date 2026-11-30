@@ -219,7 +219,7 @@ The script requires only `data_hlm_probit.mat` as its external data input. No ad
 
 **File dependencies**
 
-The current version of `sigmaTest.m` uses `data_hlm_probit.mat` as its sole external data input. The previously referenced file `sigma_gain_probit.xlsx` is no longer required.
+The current version of `sigmaTest.m` uses `data_hlm_probit.mat` as its sole external data input. 
 
 ## 6. Data dictionary
 
