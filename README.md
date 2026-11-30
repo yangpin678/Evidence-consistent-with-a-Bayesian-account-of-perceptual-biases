@@ -152,6 +152,66 @@ The script also generates two figures:
 1. AIC as a function of the candidate prior standard deviation, with a vertical dashed line indicating the optimal value.
 2. A scatter plot of observed perceptual gains against Bayesian-predicted perceptual gains obtained using the optimal prior standard deviation, with a dashed identity line.
 
+### `modelFit.m` — Bayesian model fitting and statistical model comparisons
+
+This script evaluates the ability of the Bayesian model to predict observed perceptual gains from discrimination thresholds. It also performs a series of linear mixed-effects model comparisons to assess the explanatory power of the Bayesian predictions and individual differences in the relationship between predicted and observed perceptual gains.
+
+**Required input file**
+
+`data_hlm_probit.mat`: A MATLAB data file containing a table named `tbl` with the following variables:
+
+| Variable | Description |
+|---|---|
+| `sub` | Participant identifier |
+| `dist` | Viewing distance condition |
+| `slant` | Simulated slant condition |
+| `stereo` | Binocular disparity cue condition |
+| `texture` | Texture cue condition |
+| `threshold` | Discrimination threshold obtained from the discrimination task |
+| `percept_gain` | Observed perceptual gain obtained from the slant estimation task |
+| `gain_pre` | Bayesian-predicted perceptual gain, calculated during script execution |
+
+**Analysis procedure**
+
+The script performs the following analyses:
+
+1. **Bayesian prediction of perceptual gain.** Predicted perceptual gains are calculated from the discrimination thresholds using the Bayesian model, with the prior standard deviation fixed at 20°. This parameter can be modified to examine predictions under different prior widths.
+
+2. **Comparison of predicted and observed perceptual gains.** A scatter plot is generated to visualize the relationship between Bayesian-predicted and empirically observed perceptual gains, with an identity line indicating perfect agreement.
+
+3. **Comparison of alternative statistical models.** Linear mixed-effects models with participant-specific random intercepts are fitted to evaluate:
+   - Whether discrimination thresholds explain additional variance in observed perceptual gains beyond the experimental factors (viewing distance, simulated slant, stereo information, and texture information).
+   - Whether the experimental factors explain additional variance in observed perceptual gains beyond that accounted for by the Bayesian-predicted perceptual gains.
+
+4. **Assessment of individual differences.** Two linear mixed-effects models are compared: one containing participant-specific random intercepts and another containing both participant-specific random intercepts and random slopes for Bayesian-predicted perceptual gain. This comparison assesses whether allowing the relationship between predicted and observed perceptual gains to vary across participants improves model fit.
+
+**Outputs**
+
+The script generates:
+
+- A scatter plot of Bayesian-predicted versus observed perceptual gains.
+- Linear mixed-effects model summaries.
+- Likelihood-ratio tests for nested model comparisons.
+- Model fit statistics, including AIC, BIC, log-likelihood, and deviance.
+- Chi-square statistics and associated p-values for the comparison between the random-intercept and random-slope models.
+
+**Execution instructions**
+
+1. Set the MATLAB current working directory to the corresponding experiment folder (`Experiment1` or `Experiment2`).
+2. Ensure that `data_hlm_probit.mat` is located in the same directory as `modelFit.m`.
+3. Run `modelFit.m`.
+
+The script can be executed independently of the other analysis scripts because the required discrimination thresholds and observed perceptual gains are provided in `data_hlm_probit.mat`.
+
+**Software requirements**
+
+- MATLAB
+- Statistics and Machine Learning Toolbox (`fitlme`, `compare`)
+
+**File dependencies**
+
+The script requires only `data_hlm_probit.mat` as its external data input. No additional data files are required.
+
 **Software requirements**
 
 - MATLAB
