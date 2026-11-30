@@ -60,8 +60,8 @@ for sub = subjects
 end
 
 % rough analysis
-check_calib = false;%true;
-corrected = false;%true; % true for using calibration data
+check_calib = true;
+corrected = true; % true for using calibration data
 
 % calib
 if check_calib
@@ -188,14 +188,14 @@ conflict_90 = conflict_all(ind_90,:);
 conflict_180 = conflict_all(ind_180,:);
 
 %%
-xlswrite('conflict_180.xlsx', conflict_180);
-xlswrite('conflict_90.xlsx', conflict_90);
-xlswrite('com_180.xlsx', com_180);
-xlswrite('com_90.xlsx', com_90);
-xlswrite('mono_180.xlsx', mono_180);
-xlswrite('mono_90.xlsx', mono_90);
-xlswrite('bino_180.xlsx', bino_180);
-xlswrite('bino_90.xlsx', bino_90);
+% xlswrite('conflict_180.xlsx', conflict_180);
+% xlswrite('conflict_90.xlsx', conflict_90);
+% xlswrite('com_180.xlsx', com_180);
+% xlswrite('com_90.xlsx', com_90);
+% xlswrite('mono_180.xlsx', mono_180);
+% xlswrite('mono_90.xlsx', mono_90);
+% xlswrite('bino_180.xlsx', bino_180);
+% xlswrite('bino_90.xlsx', bino_90);
 %% plot
 y_limit = [-20, 100];
 figure();
@@ -699,20 +699,190 @@ end
 % plot slant estimation and perceptual gain
 
 % Plot each condition for every subject (estimated slant)
-plot_lines(mean_estimated_slant_mono180, slant, 'Texture Only - 180cm');
-plot_lines(mean_estimated_slant_mono90, slant, 'Texture Only - 90cm');
-plot_lines(mean_estimated_slant_bino180, slant, 'Stereo Only - 180cm');
-plot_lines(mean_estimated_slant_bino90, slant, 'Stereo Only - 90cm');
-plot_lines(mean_estimated_slant_com180, slant, 'Stereo + Texture - 180cm');
-plot_lines(mean_estimated_slant_com90, slant, 'Stereo + Texture - 90cm');
+% plot_lines(mean_estimated_slant_mono180, slant, 'Texture Only - 180cm');
+% plot_lines(mean_estimated_slant_mono90, slant, 'Texture Only - 90cm');
+% plot_lines(mean_estimated_slant_bino180, slant, 'Stereo Only - 180cm');
+% plot_lines(mean_estimated_slant_bino90, slant, 'Stereo Only - 90cm');
+% plot_lines(mean_estimated_slant_com180, slant, 'Stereo + Texture - 180cm');
+% plot_lines(mean_estimated_slant_com90, slant, 'Stereo + Texture - 90cm');
+% Plot estimated slant by cue condition
 
+data90 = {mean_estimated_slant_mono90, ...
+          mean_estimated_slant_bino90, ...
+          mean_estimated_slant_com90};
+
+data180 = {mean_estimated_slant_mono180, ...
+           mean_estimated_slant_bino180, ...
+           mean_estimated_slant_com180};
+
+cue_labels = {'Texture only', 'Stereo only', 'Combined cues'};
+
+colors = [0.00 0.45 0.74;
+          0.85 0.33 0.10];
+
+figure('Color', 'w', 'Position', [100 100 1200 400]);
+
+tiledlayout(1, 3, 'TileSpacing', 'compact', ...
+    'Padding', 'compact');
+
+for c = 1:3
+
+    ax(c) = nexttile;
+    hold on;
+
+    % Calculate mean and SEM for 90 cm
+    M90 = mean(data90{c}, 1, 'omitnan');
+    SEM90 = std(data90{c}, 0, 1, 'omitnan') ...
+        ./ sqrt(sum(~isnan(data90{c}), 1));
+
+    % Calculate mean and SEM for 180 cm
+    M180 = mean(data180{c}, 1, 'omitnan');
+    SEM180 = std(data180{c}, 0, 1, 'omitnan') ...
+        ./ sqrt(sum(~isnan(data180{c}), 1));
+
+    % Identity line: veridical perception
+    plot([0 90], [0 90], '--k', ...
+        'LineWidth', 1.2, ...
+        'HandleVisibility', 'off');
+
+    % Plot 90 cm condition
+    h1 = errorbar(slant, M90, SEM90, '-o', ...
+        'Color', colors(1,:), ...
+        'MarkerFaceColor', colors(1,:), ...
+        'MarkerSize', 7, ...
+        'LineWidth', 1.8, ...
+        'CapSize', 6);
+
+    % Plot 180 cm condition
+    h2 = errorbar(slant, M180, SEM180, '-s', ...
+        'Color', colors(2,:), ...
+        'MarkerFaceColor', colors(2,:), ...
+        'MarkerSize', 7, ...
+        'LineWidth', 1.8, ...
+        'CapSize', 6);
+
+    xlabel('Simulated slant (deg)');
+    title(cue_labels{c});
+
+    if c == 1
+        ylabel('Estimated slant (deg)');
+    end
+
+    if c == 3
+        legend([h1 h2], {'90 cm', '180 cm'}, ...
+            'Location', 'northwest', 'Box', 'off');
+    end
+
+    xlim([0 90]);
+    ylim([0 90]);
+
+    xticks(0:15:90);
+    yticks(0:15:90);
+
+    axis square;
+
+    set(gca, 'FontSize', 14, ...
+        'LineWidth', 1.2, 'TickDir', 'out');
+
+    box off;
+
+end
+
+% Link axes across cue conditions
+linkaxes(ax, 'xy');
+
+% Export figure
+exportgraphics(gcf, 'Estimated_slant.pdf', ...
+    'ContentType', 'vector');
 %% plot perceptual gain
-plot_lines(mean_perceptual_gain_mono180, slant, 'Texture Only - 180cm');
-plot_lines(mean_perceptual_gain_mono90, slant, 'Texture Only - 90cm');
-plot_lines(mean_perceptual_gain_bino180, slant, 'Stereo Only - 180cm');
-plot_lines(mean_perceptual_gain_bino90, slant, 'Stereo Only - 90cm');
-plot_lines(mean_perceptual_gain_com180, slant, 'Stereo + Texture - 180cm');
-plot_lines(mean_perceptual_gain_com90, slant, 'Stereo + Texture - 90cm');
+% plot_lines(mean_perceptual_gain_mono180, slant, 'Texture Only - 180cm');
+% plot_lines(mean_perceptual_gain_mono90, slant, 'Texture Only - 90cm');
+% plot_lines(mean_perceptual_gain_bino180, slant, 'Stereo Only - 180cm');
+% plot_lines(mean_perceptual_gain_bino90, slant, 'Stereo Only - 90cm');
+% plot_lines(mean_perceptual_gain_com180, slant, 'Stereo + Texture - 180cm');
+% plot_lines(mean_perceptual_gain_com90, slant, 'Stereo + Texture - 90cm');
+%% Plot perceptual gain by cue condition
+
+data90 = {mean_perceptual_gain_mono90, ...
+          mean_perceptual_gain_bino90, ...
+          mean_perceptual_gain_com90};
+
+data180 = {mean_perceptual_gain_mono180, ...
+           mean_perceptual_gain_bino180, ...
+           mean_perceptual_gain_com180};
+
+cue_labels = {'Texture only', 'Stereo only', 'Combined cues'};
+
+colors = [0.00 0.45 0.74;
+          0.85 0.33 0.10];
+
+figure('Color', 'w', 'Position', [100 100 1200 400]);
+
+tiledlayout(1, 3, 'TileSpacing', 'compact', ...
+    'Padding', 'compact');
+
+for c = 1:3
+
+    ax(c) = nexttile;
+    hold on;
+
+    % Calculate mean and SEM for 90 cm
+    M90 = mean(data90{c}, 1, 'omitnan');
+    SEM90 = std(data90{c}, 0, 1, 'omitnan') ...
+        ./ sqrt(sum(~isnan(data90{c}), 1));
+
+    % Calculate mean and SEM for 180 cm
+    M180 = mean(data180{c}, 1, 'omitnan');
+    SEM180 = std(data180{c}, 0, 1, 'omitnan') ...
+        ./ sqrt(sum(~isnan(data180{c}), 1));
+
+    % Reference line: unity gain
+    yline(1, '--k', 'LineWidth', 1.2, ...
+        'HandleVisibility', 'off');
+
+    % Plot 90 cm condition
+    h1 = errorbar(slant, M90, SEM90, '-o', ...
+        'Color', colors(1,:), ...
+        'MarkerFaceColor', colors(1,:), ...
+        'MarkerSize', 7, ...
+        'LineWidth', 1.8, ...
+        'CapSize', 6);
+
+    % Plot 180 cm condition
+    h2 = errorbar(slant, M180, SEM180, '-s', ...
+        'Color', colors(2,:), ...
+        'MarkerFaceColor', colors(2,:), ...
+        'MarkerSize', 7, ...
+        'LineWidth', 1.8, ...
+        'CapSize', 6);
+
+    xlabel('Simulated slant (deg)');
+    title(cue_labels{c});
+
+    if c == 1
+        ylabel('Perceptual gain');
+    end
+
+    if c == 3
+        legend([h1 h2], {'90 cm', '180 cm'}, ...
+            'Location', 'best', 'Box', 'off');
+    end
+
+    xlim([10 90]);
+    xticks(0:15:90);
+
+    axis square;
+
+    set(gca, 'FontSize', 14, ...
+        'LineWidth', 1.2, 'TickDir', 'out');
+
+    box off;
+
+end
+
+% Use identical axis limits across all subplots
+linkaxes(ax, 'xy');
+
 
 %% cue weights computations from slant estimation task
 
