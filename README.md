@@ -1,123 +1,154 @@
-# Evidence consistent with a Bayesian account of perceptual biases: cue reliabilities influence mapping between actual and perceived 3D slant
+# Data and Analysis Code for the Slant Perception Study
 
-## Overview
+## 1. Overview
 
-This repository contains the experimental data and analysis materials associated with a study investigating how the reliability of stereoscopic and texture information influences perceived three-dimensional (3D) surface slant.
+This repository contains experimental data, processed datasets, MATLAB analysis scripts, and supplementary materials associated with our study of three-dimensional slant perception and Bayesian cue integration.
 
-The study evaluates a Bayesian account of perceptual biases, which proposes that sensory information is integrated with a prior favoring frontoparallel surfaces. We examine whether systematic variations in perceived slant can be explained by changes in sensory cue reliability and prior expectations, rather than by fixed biases in the interpretation of optical information.
+The study comprises two experiments, each involving two psychophysical tasks:
 
-First Author
+- **Slant discrimination:** measurement of sensitivity to differences in surface slant, estimation of discrimination thresholds, and assessment of cue weights.
+- **Slant estimation:** measurement of perceived surface slant and calculation of perceptual gains.
 
-Pin Yang 1,2 
+The study examines slant perception under different viewing distances and depth-cue conditions, including texture-only, stereo-only, and combined-cue conditions.
 
-yangpin@iu.edu
-
-Second Author
-
-Jeffrey Saunders 3 
-
-jsaun@hku.hk
-
-Third Author
-
-Enfu Sun 1 
-
-3075884984@qq.com
-
-Corresponding Author
-
-Zhongting Chen 1,4 
-
-ztchen@psy.ecnu.edu.cn
-
-1. Affiliated Mental Health Center (ECNU), School of Psychology and Cognitive Science, East China Normal University, Shanghai, China, 200062.
-
-2. Department of Psychological and Brain Science, Indiana University Bloomington, IN, United States of America, 47405.
-
-3. Department of Psychology, The University of Hong Kong, Hong Kong, Hong Kong SAR, 999077
-
-4. Shanghai Changning Mental Health Center, Shanghai, China, 200336
-
-Journal: Proceedings of the Royal Society B: Biological Sciences
-
-Article DOI: [10.1098/rspb.XXXX.XXXX] 
-
-
-## Experimental Design
-
-Two experiments were conducted to investigate perceived 3D slant under systematic variations in stereo and texture cue reliability.
-
-Participants completed two psychophysical tasks:
-
-- **Slant estimation:** Participants reported perceived surface slant using a hand-alignment task.
-- **Slant discrimination:** Participants performed a discrimination task to measure the precision of slant perception and estimate sensory cue reliability.
-
-The experiments included the following manipulations:
-
-- **Viewing distance:** 90 cm and 180 cm, to manipulate the reliability of stereoscopic information.
-- **Surface slant:** Different simulated slants, producing systematic variations in texture cue reliability.
-- **Cue availability:** Texture-only, stereo-only, and combined texture–stereo conditions.
-
-Stereo information generally becomes less reliable at longer viewing distances, whereas texture reliability is relatively distance-invariant and increases with surface slant.
-
-## Research Questions
-
-The study addresses three primary questions:
-
-1. How does the reliability of stereoscopic information influence perceptual gain in 3D slant estimation?
-2. How do changes in the relative reliability of stereo and texture cues influence nonlinearities in perceived slant?
-3. Can sensory cue reliabilities measured independently in a discrimination task, combined with a frontal-surface prior, quantitatively predict slant estimates?
-
-## Bayesian Model
-
-A Bayesian model was developed to explain how sensory information and prior expectations jointly determine perceived slant.
-
-The model combines:
-
-- **Sensory likelihoods:** Estimated from slant discrimination performance.
-- **Sensory cue reliability:** Determines the relative contributions of stereo and texture information.
-- **Prior distribution:** Favors frontoparallel surfaces.
-- **Posterior estimates:** Predict perceived slant and perceptual gain.
-
-Model predictions were compared with behavioral measurements from the slant estimation task.
-
-## Main Findings
-
-The principal findings were:
-
-1. **Viewing-distance effects:** Slant estimates were approximately veridical and linear at 90 cm, but showed reduced perceptual gain at 180 cm when stereo information was less reliable.
-2. **Nonlinear perceptual biases:** Nonlinearities emerged in combined texture–stereo conditions, particularly at the longer viewing distance.
-3. **Reliability-dependent cue integration:** The relative influence of texture information increased as stereo reliability decreased, particularly at larger surface slants.
-4. **Quantitative model predictions:** Cue reliabilities estimated from discrimination performance, combined with a frontal-surface prior, accurately predicted perceptual gains and slant estimates.
-
-Together, these findings provide evidence consistent with a Bayesian account of 3D slant perception.
-
-## Repository Structure
+## 2. Repository structure
 
 ```text
+Repository/
 ├── Experiment1/
-│   ├── data/
-│   └── analysis/
 ├── Experiment2/
-│   ├── data/
-│   └── analysis/
-└── README.md
+├── PAL.zip
+├── README.md
+├── fig S1 weights .eps
+├── fig S2 pred estimates.eps
+├── supplementary.docx
+└── supplementary.pdf
 ```
 
-- **Experiment1/**: Data and analysis materials for Experiment 1.
-- **Experiment2/**: Data and analysis materials for Experiment 2.
-- **data/**: Experimental behavioral measurements.
-- **analysis/**: Scripts used for data processing, statistical analysis, and model evaluation.
+The experiment directories contain participant-level experimental records, manually organized datasets, and MATLAB analysis scripts. The following structure describes the files shown in the experiment directory; the corresponding files and names in each experiment should be checked against its local README.
 
-## Data Availability
+```text
+ExperimentX/
+├── [Participant-specific folders]/
+├── README.md
+├── data_hlm_probit.mat
+├── discriminationData.xlsx
+├── discrimination_analysis.m
+├── estimate_data_analysis.m
+├── estimatesData.xlsx
+├── modelFit.m
+└── sigmaTest.m
+```
 
-The datasets and analysis materials provided in this repository are intended to support transparency, reproducibility, and further investigation of sensory cue integration in 3D vision.
+## 3. Description of files
 
+### Experimental data
 
-## Contact
+| File or folder | Description |
+|---|---|
+| Participant-specific folders | Original participant-level experimental records. Folder identifiers distinguish participants. |
+| `data_hlm_probit.mat` | MATLAB dataset associated with the probit-based discrimination analysis. |
+| `discriminationData.xlsx` | Manually organized discrimination-task data for subsequent analyses. |
+| `estimatesData.xlsx` | Manually organized estimation-task data for subsequent analyses. |
 
-For questions regarding the data or analysis, please contact:
+The manually organized datasets are provided alongside the original experimental records and analysis scripts. They are not substitutes for the original trial-level observations. The experiment-specific README files should document the transformations used to construct these datasets, including aggregation, exclusions, and condition coding.
 
-**Pin Yang, Ph.D.**
+### Analysis scripts
 
-Email: youngpink678@gmail.com
+| Script | Purpose |
+|---|---|
+| `discrimination_analysis.m` | Analyzes discrimination-task data, calculates discrimination thresholds and cue weights, and generates the corresponding manuscript plots. |
+| `estimate_data_analysis.m` | Analyzes estimation-task data, calculates estimated slant and perceptual gain, and generates the corresponding manuscript plots. |
+| `modelFit.m` | Performs Bayesian model fitting. |
+| `sigmaTest.m` | Performs analyses related to the prior-width parameter of the Bayesian model. |
+
+### Supplementary materials
+
+| File | Description |
+|---|---|
+| `PAL.zip` | Archived PAL package. Confirm its version and whether it is required by the analysis scripts. |
+| `fig S1 weights .eps` | Supplementary Figure S1, concerning cue weights. |
+| `fig S2 pred estimates.eps` | Supplementary Figure S2, concerning predicted slant estimates. |
+| `supplementary.docx` | Supplementary material in editable Word format. |
+| `supplementary.pdf` | Supplementary material in PDF format. |
+
+## 4. Software requirements
+
+- MATLAB: [specify release used]
+- Statistics and Machine Learning Toolbox (required for the probit regression analyses using `fitglme`)
+- PAL package: [specify version, installation instructions, and whether required]
+- Other MATLAB toolboxes or dependencies: [specify if applicable]
+
+## 5. Running the analyses
+
+Download or clone the complete repository and preserve its directory structure. Open MATLAB and set the current working directory to the relevant experiment folder.
+
+### Experiment 1
+
+Run the following commands from the repository root:
+
+```matlab
+cd('Experiment1');
+run('discrimination_analysis.m');
+run('estimate_data_analysis.m');
+```
+
+### Experiment 2
+
+Return to the repository root, then run:
+
+```matlab
+cd('Experiment2');
+run('discrimination_analysis.m');
+run('estimate_data_analysis.m');
+```
+
+The discrimination analysis generates plots of discrimination thresholds and cue weights. The estimation analysis generates plots of estimated slant and perceptual gain. Repeat the analyses independently for each experiment.
+
+For the Bayesian modeling and supplementary analyses, the relevant scripts are `modelFit.m` and `sigmaTest.m`. [Specify their required input files, execution order, and exact outputs. Confirm that all referenced files, including `sigma_gain_probit.xlsx` or its replacement, are included.]
+
+## 6. Data dictionary
+
+The following variables occur in the discrimination analysis code. Definitions and coding should be verified separately for each experiment and dataset.
+
+| Variable | Description | Units or coding |
+|---|---|---|
+| `sub` | Participant identifier | Anonymized identifier |
+| `slant` | Reference surface slant in the discrimination analysis | Degrees; 30 and 60 in the supplied analysis code |
+| `tex` | Texture condition in binocular trials | 1 = informative texture; 2 = stereo-only condition, as selected by the supplied analysis code |
+| `slant_delta` | Slant-difference predictor | [Confirm units and sign convention] |
+| `dist_delta` | Distance-difference predictor | [Confirm definition, units and sign convention] |
+| `perturb` | Cue perturbation predictor | 0 = unperturbed; [define other values, units and sign convention] |
+| `resp` | Binary discrimination response | [Define 0 and 1] |
+| `dist` | Viewing-distance condition | 0 = short; 1 = long in the supplied analysis loop; verify coding in archived datasets |
+| `stereo` | Stereo condition indicator, where present | [Define coded values] |
+| `texture` | Texture condition indicator, where present | [Define coded values] |
+
+Derived quantities include discrimination thresholds (degrees, if the slant predictor is expressed in degrees), cue weights (dimensionless), estimated slant (degrees), and perceptual gain (dimensionless).
+
+[Add a complete data dictionary for every worksheet, MATLAB table, CSV file, and original experimental file format, including all estimation-task variables. Document missing-value codes, participant exclusions, and any manually performed processing steps.]
+
+## 7. Reproducing manuscript results
+
+| Result | Relevant script |
+|---|---|
+| Discrimination thresholds | `discrimination_analysis.m` |
+| Empirical cue weights | `discrimination_analysis.m` |
+| Estimated slant | `estimate_data_analysis.m` |
+| Perceptual gain | `estimate_data_analysis.m` |
+| Bayesian model fitting | `modelFit.m` |
+| Prior-width analysis | `sigmaTest.m` |
+
+[Add exact manuscript figure and panel numbers, statistical-test scripts or procedures, and instructions for reproducing all reported numerical results.]
+
+## 8. Data formats
+
+The original and manually organized datasets are currently stored in their original formats, including MATLAB and Excel files. [Add CSV equivalents for each MATLAB table and Excel worksheet, and document their filenames and correspondence to the original files.]
+
+## 9. License and citation
+
+License: [insert actual data and code license; specify third-party package licensing separately].
+
+Repository DOI: [insert DOI of the revised Zenodo archive].
+
+Publication: [insert final article citation and DOI when available].
