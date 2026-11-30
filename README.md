@@ -74,11 +74,10 @@ The manually organized datasets are provided alongside the original experimental
 
 ## 4. Software requirements
 
-- MATLAB: [specify release used]
+- MATLAB: [R2025a]
 - Statistics and Machine Learning Toolbox (required for the probit regression analyses using `fitglme`)
-- PAL package: [specify version, installation instructions, and whether required]
-- Other MATLAB toolboxes or dependencies: [specify if applicable]
-
+- PAL package
+  
 ## 5. Running the analyses
 
 Download or clone the complete repository and preserve its directory structure. Open MATLAB and set the current working directory to the relevant experiment folder.
