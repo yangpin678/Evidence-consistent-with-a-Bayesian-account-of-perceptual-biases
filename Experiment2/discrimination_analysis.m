@@ -91,10 +91,10 @@ bino_long_all.Properties.VariableNames(:)=VarNames ;
 mono_short_all.Properties.VariableNames(:)=VarNames ;
 mono_long_all.Properties.VariableNames(:)=VarNames ;
 
-cue_consistent_threshold = [];
-bino_only_threshold = [];
-mono_only_threshold = [];
-cue_weight = [];
+cue_consistent_threshold = []; % stereo and texture cue-combined condition
+bino_only_threshold = [];% stereo only condition
+mono_only_threshold = [];% texture only condition
+cue_weight = [];% cue weights
 row = 0;
 for sub = subjects
     row = row + 1;
