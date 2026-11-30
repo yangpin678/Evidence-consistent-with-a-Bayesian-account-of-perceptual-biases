@@ -74,30 +74,4 @@ title(sprintf('Best-fitting \\sigma_0 = %.2f', sigma_0));
 axis square;
 set(gca, 'FontSize', 12);
 
-%% estimate slant 
-data = xlsread("sigma_gain_probit.xlsx",5);
-tbl.observed_est = data(:,9);
-H_0 =  data(:,10);
-slant = tbl.slant.*30+30;
-predited_est = tbl.gain_pre.*slant+H_0;
-observed_est = tbl.observed_est;
-scatter(predited_est,observed_est);
 
-p = polyfit(predited_est, observed_est, 1);
-
-a = p(1);   % slope
-b = p(2);   % intercept
-xfit = linspace(min(predited_est), max(predited_est), 200);
-yfit = polyval(p, xfit);
-figure;
-scatter(predited_est, observed_est); hold on
-plot(xfit, yfit, 'r', 'LineWidth', 2)
-xlabel('Predicted estimate')
-ylabel('Observed estimate')
-fprintf('Observed = %.3f × Predicted + %.3f\n', a, b);
-[R, P] = corrcoef(predited_est, observed_est);
-r = R(1,2);
-yhat = polyval(p, predited_est);
-SSres = sum((observed_est - yhat).^2);
-SStot = sum((observed_est - mean(observed_est)).^2);
-R2 = 1 - SSres/SStot;
