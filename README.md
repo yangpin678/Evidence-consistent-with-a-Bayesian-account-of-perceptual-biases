@@ -203,12 +203,10 @@ sigmaTest.m: produces figure 6 and figure S2.
 
 ## 8. Data formats
 
-The original and manually organized datasets are currently stored in their original formats, including MATLAB and Excel files. [Add CSV equivalents for each MATLAB table and Excel worksheet, and document their filenames and correspondence to the original files.]
+All raw experimental data and manually organized datasets are available in this repository and are retained in their original file formats, including MATLAB (.mat) and Excel (.xlsx) files. The original MATLAB analysis scripts used to process the experimental data, perform the analyses, and generate the figures presented in the manuscript are also provided, allowing readers to reproduce the results directly from the archived data.
 
-## 9. License and citation
+## 9. Citation
 
-License: [insert actual data and code license; specify third-party package licensing separately].
+Journal: Proceedings of the Royal Society B: Biological Sciences
+Article DOI: [10.1098/rspb.XXXX.XXXX] 
 
-Repository DOI: [insert DOI of the revised Zenodo archive].
-
-Publication: [insert final article citation and DOI when available].
