@@ -193,7 +193,13 @@ Derived quantities include discrimination thresholds (degrees, if the slant pred
 | Bayesian model fitting | `modelFit.m` |
 | Prior-width analysis | `sigmaTest.m` |
 
-[Add exact manuscript figure and panel numbers, statistical-test scripts or procedures, and instructions for reproducing all reported numerical results.]
+Figure 1 and 2 are illustrative. 
+
+discrimination_analysis.m : produces figure 3 and figure S1.
+
+estimate_data_analysis.m: produces figure 4 and figure 5.
+
+sigmaTest.m: produces figure 6 and figure S2.
 
 ## 8. Data formats
 
