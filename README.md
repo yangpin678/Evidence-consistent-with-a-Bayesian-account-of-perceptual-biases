@@ -170,17 +170,17 @@ The following variables occur in the discrimination analysis code. Definitions a
 | `sub` | Participant identifier | Anonymized identifier |
 | `slant` | Reference surface slant in the discrimination analysis | Degrees; 30 and 60 in the supplied analysis code |
 | `tex` | Texture condition in binocular trials | 1 = informative texture; 2 = stereo-only condition, as selected by the supplied analysis code |
-| `slant_delta` | Slant-difference predictor | [Confirm units and sign convention] |
-| `dist_delta` | Distance-difference predictor | [Confirm definition, units and sign convention] |
-| `perturb` | Cue perturbation predictor | 0 = unperturbed; [define other values, units and sign convention] |
-| `resp` | Binary discrimination response | [Define 0 and 1] |
-| `dist` | Viewing-distance condition | 0 = short; 1 = long in the supplied analysis loop; verify coding in archived datasets |
-| `stereo` | Stereo condition indicator, where present | [Define coded values] |
-| `texture` | Texture condition indicator, where present | [Define coded values] |
+| `slant_delta` | Slant-difference predictor | [±5 degrees] |
+| `dist_delta` | Distance-difference predictor | 
+| `perturb` | Cue perturbation predictor | 0 = unperturbed; [1 = perturbed] |
+| `resp` | Binary discrimination response | [0 = wrong and 1 = correct] |
+| `dist` | Viewing-distance condition | 0 = short, 90cm; 1 = long 180cm in the supplied analysis loop; verify coding in archived datasets |
+| `stereo` | Stereo condition indicator, where present | [1 = present] |
+| `texture` | Texture condition indicator, where present | [1 = present] |
 
 Derived quantities include discrimination thresholds (degrees, if the slant predictor is expressed in degrees), cue weights (dimensionless), estimated slant (degrees), and perceptual gain (dimensionless).
 
-[Add a complete data dictionary for every worksheet, MATLAB table, CSV file, and original experimental file format, including all estimation-task variables. Document missing-value codes, participant exclusions, and any manually performed processing steps.]
+
 
 ## 7. Reproducing manuscript results
 
