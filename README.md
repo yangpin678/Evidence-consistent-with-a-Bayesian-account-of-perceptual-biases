@@ -292,9 +292,9 @@ Derived quantities include discrimination thresholds (degrees, if the slant pred
 
 Figures 1 and 2 are illustrative. 
 
-discrimination_analysis.m : produces figure 3 and figure S1.
+discrimination_analysis.m : produces figure 3 and figure S1 (cue weight from discrimination task).
 
-estimate_data_analysis.m: produces figure 4 and figure 5.
+estimate_data_analysis.m: produces figure 4, figure 5 and figure S1(cue weight from estimate task).
 
 sigmaTest.m: produces figure 6 and figure S2.
 
