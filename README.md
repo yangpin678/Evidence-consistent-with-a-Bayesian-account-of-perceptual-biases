@@ -25,17 +25,24 @@ Repository/
 └── supplementary.pdf
 ```
 
-The experiment directories contain participant-level experimental records, manually organized datasets, and MATLAB analysis scripts. The following structure describes the files shown in the experiment directory; the corresponding files and names in each experiment should be checked against its local README.
+Each experiment contains original participant-level records, manually organized processed datasets, and MATLAB analysis scripts. The following schematic uses X = 1 or 2 for the corresponding experiment.
 
 ```text
 ExperimentX/
 ├── [Participant-specific folders]/
-├── README.md
+├── discriminationData_expX/
+│   ├── discrimination_thresholds.csv
+│   ├── observed_cue_weights.csv
+│   ├── predicted_cue_weights.csv
+│   └── [MATLAB statistical analysis scripts]
+├── estimatesData_expX/
+│   ├── estimated_slant_[cue]_[distance].csv
+│   ├── perceptual_gain_[cue]_[distance].csv
+│   └── [MATLAB statistical analysis scripts]
 ├── data_hlm_probit.mat
-├── discriminationData.xlsx
+├── data_hlm_probit.csv
 ├── discrimination_analysis.m
 ├── estimate_data_analysis.m
-├── estimatesData.xlsx
 ├── modelFit.m
 └── sigmaTest.m
 ```
@@ -48,10 +55,34 @@ ExperimentX/
 |---|---|
 | Participant-specific folders | Original participant-level experimental records. Folder identifiers distinguish participants. |
 | `data_hlm_probit.mat` | MATLAB dataset associated with the probit-based discrimination analysis. |
-| `discriminationData.xlsx` | Manually organized discrimination-task data for subsequent analyses. |
-| `estimatesData.xlsx` | Manually organized estimation-task data for subsequent analyses. |
+| `discriminationData_expX/` | Processed discrimination thresholds and cue weights in CSV format, with statistical analysis scripts. |
+| `estimatesData_expX/` | Processed slant estimates and perceptual gains in CSV format, with statistical analysis scripts. |
+| `data_hlm_probit.csv` | CSV counterpart of the MATLAB modeling table. |
 
-The manually organized datasets are provided alongside the original experimental records and analysis scripts. They are not substitutes for the original trial-level observations. The experiment-specific README files should document the transformations used to construct these datasets, including aggregation, exclusions, and condition coding.
+The manually organized datasets are provided alongside the original experimental records and analysis scripts. They are not substitutes for the original trial-level observations. The raw-data processing scripts and the processed datasets are provided separately so that readers can inspect the original observations and reproduce statistical analyses directly from the processed data.
+
+### Processed CSV datasets
+
+Each processed CSV file contains one row per participant, identified by `participant_id`.
+
+**Discrimination data** (`discriminationData_expX/`):
+
+| File | Variables and units |
+|---|---|
+| `discrimination_thresholds.csv` | `threshold_[cue]_[distance]cm_[slant]deg`: discrimination thresholds in degrees for 12 conditions (three cues × two distances × two reference slants). |
+| `observed_cue_weights.csv` | `observed_cue_weight_[distance]cm_[slant]deg`: empirical cue weights for four distance–slant combinations (dimensionless). |
+| `predicted_cue_weights.csv` | `predicted_cue_weight_[distance]cm_[slant]deg`: model-predicted cue weights for the same four combinations (dimensionless). |
+
+Here, `cue` is `texture`, `stereo`, or `combined`; `distance` is 90 or 180 cm; and `slant` is 30 or 60 degrees. Negative empirical weights are retained as stored in the source datasets.
+
+**Estimation data** (`estimatesData_expX/`):
+
+| Filename pattern | Variables and units |
+|---|---|
+| `estimated_slant_[cue]_[distance].csv` | `estimated_slant_0_deg` through `estimated_slant_70_deg`, in 10-degree increments; estimated slant in degrees. |
+| `perceptual_gain_[cue]_[distance].csv` | `perceptual_gain_10_deg` through `perceptual_gain_70_deg`, in 10-degree increments; dimensionless gain, with angular labels retained from the source worksheets. |
+
+Each filename pattern corresponds to six files (three cue conditions × two viewing distances). The estimated slant and gain blocks from each original worksheet are stored separately. The CSV conversion retains the numerical values rather than recalculating them.
 
 ### Analysis scripts
 
@@ -66,7 +97,7 @@ The manually organized datasets are provided alongside the original experimental
 
 | File | Description |
 |---|---|
-| `PAL.zip` | Archived PAL package. Confirm its version and whether it is required by the analysis scripts. |
+| `PAL.zip` | Archived Palamedes (PAL) package. |
 | `fig S1 weights .eps` | Supplementary Figure S1, concerning cue weights. |
 | `fig S2 pred estimates.eps` | Supplementary Figure S2, concerning predicted slant estimates. |
 | `supplementary.docx` | Supplementary material in editable Word format. |
@@ -74,9 +105,17 @@ The manually organized datasets are provided alongside the original experimental
 
 ## 4. Software requirements
 
-- MATLAB: [R2025a]
-- Statistics and Machine Learning Toolbox (required for the probit regression analyses using `fitglme`)
-- PAL package
+- MATLAB R2025a.
+- Statistics and Machine Learning Toolbox: required for probit regression (`fitglme`), mixed-effects modeling (`fitlme`), repeated-measures ANOVAs (`fitrm`, `ranova`), and t-tests (`ttest`).
+- Palamedes Toolbox (PAL), supplied as `PAL.zip` in the repository root.
+
+Extract `PAL.zip` and add the extracted toolbox directory and its subdirectories to the MATLAB search path before running the analyses:
+
+```matlab
+addpath(genpath('path_to_extracted_PAL_folder'));
+```
+
+Replace the example path with the actual toolbox location. See https://www.palamedestoolbox.org/ for toolbox information.
   
 ## 5. Running the analyses
 
@@ -104,7 +143,19 @@ run('estimate_data_analysis.m');
 
 The discrimination analysis generates plots of discrimination thresholds and cue weights. The estimation analysis generates plots of estimated slant and perceptual gain. Repeat the analyses independently for each experiment.
 
-For the Bayesian modeling and supplementary analyses, the relevant scripts are `modelFit.m` and `sigmaTest.m`. 
+### Statistical analyses of processed data
+
+For each experiment, set the MATLAB current working directory to `discriminationData_expX/` and run the statistical analysis `.m` files supplied there. These scripts use the accompanying CSV datasets to perform ANOVAs and paired-samples t-tests, including Holm-adjusted tests of the viewing-distance effect for each cue–slant combination.
+
+Next, set the working directory to `estimatesData_expX/` and run the statistical analysis `.m` files supplied there. These scripts perform repeated-measures ANOVAs of estimated slant and perceptual gain, orthogonal polynomial contrasts of estimated slant, and linear and quadratic slant-trend × viewing-distance interaction tests separately for each cue condition.
+
+The polynomial tests use participant-level orthogonal contrast scores; the interaction tests compare those scores between the two viewing distances. The equivalent one-degree-of-freedom F statistic is the squared t statistic. The distance-effect t-tests use Holm adjustment across six comparisons within each experiment. The ordinary 95% confidence intervals are not multiplicity-adjusted.
+
+Run each experiment independently. The processed-data analyses can be run without repeating the raw-data processing steps.
+
+### Bayesian modeling
+
+Return to the main experiment directory and run `sigmaTest.m` and `modelFit.m`. These scripts can be executed independently using the supplied MATLAB modeling table. 
 
 ### `sigmaTest.m` — Optimization of the Bayesian prior width
 
@@ -203,40 +254,26 @@ The script generates:
 
 The script can be executed independently of the other analysis scripts because the required discrimination thresholds and observed perceptual gains are provided in `data_hlm_probit.mat`.
 
-**Software requirements**
+**Software requirements and dependencies**
 
-- MATLAB
-- Statistics and Machine Learning Toolbox (`fitlme`, `compare`)
-
-**File dependencies**
-
-The script requires only `data_hlm_probit.mat` as its external data input. No additional data files are required.
-
-**Software requirements**
-
-- MATLAB
-- Statistics and Machine Learning Toolbox (`fitlme`)
-
-**File dependencies**
-
-The current version of `sigmaTest.m` uses `data_hlm_probit.mat` as its sole external data input. 
+Both modeling scripts require MATLAB and the Statistics and Machine Learning Toolbox. Their external data input is `data_hlm_probit.mat`; the CSV counterpart is provided for access in other software. Neither script requires `sigma_gain_probit.xlsx`.
 
 ## 6. Data dictionary
 
-The following variables occur in the discrimination analysis code. Definitions and coding should be verified separately for each experiment and dataset.
+The following variables occur in the discrimination analysis code. The table below describes the variables used in the discrimination and modeling scripts. Coding that has not been confirmed is explicitly identified.
 
 | Variable | Description | Units or coding |
 |---|---|---|
 | `sub` | Participant identifier | Anonymized identifier |
 | `slant` | Reference surface slant in the discrimination analysis | Degrees; 30 and 60 in the supplied analysis code |
 | `tex` | Texture condition in binocular trials | 1 = informative texture; 2 = stereo-only condition, as selected by the supplied analysis code |
-| `slant_delta` | Slant-difference predictor | [±5 degrees] |
+| `slant_delta` | Slant-difference predictor | Degrees; ±5° as documented in the original README |
 | `dist_delta` | Distance-difference predictor | 
-| `perturb` | Cue perturbation predictor | 0 = unperturbed; [1 = perturbed] |
-| `resp` | Binary discrimination response | [0 = wrong and 1 = correct] |
+| `perturb` | Cue perturbation predictor | 0 = unperturbed; nonzero coding to be confirmed |
+| `resp` | Binary discrimination response | 0 = incorrect, 1 = correct (original README coding; verify against response definition) |
 | `dist` | Viewing-distance condition | 0 = short, 90cm; 1 = long 180cm in the supplied analysis loop; verify coding in archived datasets |
-| `stereo` | Stereo condition indicator, where present | [1 = present] |
-| `texture` | Texture condition indicator, where present | [1 = present] |
+| `stereo` | Stereo condition indicator, where present | 1 = present (verify remaining codes) |
+| `texture` | Texture condition indicator, where present | 1 = present (verify remaining codes) |
 
 Derived quantities include discrimination thresholds (degrees, if the slant predictor is expressed in degrees), cue weights (dimensionless), estimated slant (degrees), and perceptual gain (dimensionless).
 
@@ -253,7 +290,7 @@ Derived quantities include discrimination thresholds (degrees, if the slant pred
 | Bayesian model fitting | `modelFit.m` |
 | Prior-width analysis | `sigmaTest.m` |
 
-Figure 1 and 2 are illustrative. 
+Figures 1 and 2 are illustrative. 
 
 discrimination_analysis.m : produces figure 3 and figure S1.
 
@@ -263,10 +300,17 @@ sigmaTest.m: produces figure 6 and figure S2.
 
 ## 8. Data formats
 
-All raw experimental data and manually organized datasets are available in this repository and are retained in their original file formats, including MATLAB (.mat) and Excel (.xlsx) files. The original MATLAB analysis scripts used to process the experimental data, perform the analyses, and generate the figures presented in the manuscript are also provided, allowing readers to reproduce the results directly from the archived data.
+Original participant-level experimental records are provided alongside processed datasets. The processed discrimination and estimation datasets and the Bayesian modeling table are available in non-proprietary, machine-readable CSV format with descriptive variable names. The original MATLAB modeling file is retained for compatibility with the analysis scripts. The MATLAB scripts provide procedures for raw-data processing, statistical analyses, and figure generation.
 
 ## 9. Citation
 
 Journal: Proceedings of the Royal Society B: Biological Sciences
-Article DOI: [10.1098/rspb.XXXX.XXXX] 
+The article and archived dataset should be cited when reusing these materials.
 
+## 10. License
+
+The applicable data and code license must be confirmed before reuse.
+
+## 11. Contact
+
+For questions regarding the data or analysis procedures, please contact the corresponding author. 
