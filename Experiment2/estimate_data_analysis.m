@@ -6,7 +6,8 @@
 clear;
 % close all;
 
-addpath('/Users/yangpin/Desktop/viewing_dist2024/data2024/PAL');
+script_dir = fileparts(mfilename('fullpath'));
+addpath(genpath(fullfile(script_dir, '..', 'PAL')));
 wfun = 'huber';
 
 subjects = [1:17, 19:29,31:34];
