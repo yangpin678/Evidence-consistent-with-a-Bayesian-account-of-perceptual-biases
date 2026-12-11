@@ -44,6 +44,7 @@ ExperimentX/
 ├── discrimination_analysis.m
 ├── estimate_data_analysis.m
 ├── modelFit.m
+├── sigma_gain_probit.csv
 └── sigmaTest.m
 ```
 
