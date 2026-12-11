@@ -61,7 +61,7 @@ xline(sigma_opt_AIC, '--', 'LineWidth', 1.5);
 xlabel('\sigma_0');
 ylabel('AIC');
 title('Profile likelihood for Bayesian prior variance');
-set(gca, 'FontSize', 12);
+set(gca, 'FontSize', 24);
 
 % Visualization 2: Model prediction vs data
 figure;
@@ -72,6 +72,42 @@ xlabel('Predicted gain (Bayesian)');
 ylabel('Observed perceptual gain');
 title(sprintf('Best-fitting \\sigma_0 = %.2f', sigma_0));
 axis square;
-set(gca, 'FontSize', 12);
+set(gca, 'FontSize', 24);
 
+%% estimate slant 
+data = readmatrix('sigma_gain_probit.csv');
+tbl.observed_est = data(:,9);
+H_0 =  data(:,10);
+slant = tbl.slant.*30+30;
+predicted_est = tbl.gain_pre.*slant+H_0;
+observed_est = tbl.observed_est;
+figure;
+scatter(predicted_est,observed_est);
 
+p = polyfit(predicted_est, observed_est, 1);
+%
+a = p(1);   % slope
+b = p(2);   % intercept
+xfit = linspace(min(predicted_est), max(predicted_est), 200);
+yfit = polyval(p, xfit);
+
+scatter(predicted_est, observed_est, 60, ...
+    'MarkerFaceColor', [0.4660 0.6740 0.1880], ...
+    'MarkerEdgeColor', 'none', ...
+    'MarkerFaceAlpha', 0.5);
+hold on
+
+plot(xfit, yfit, 'r', 'LineWidth', 2)
+axis('equal')
+xlabel('Predicted estimate')
+ylabel('Observed estimate')
+fprintf('Observed = %.3f × Predicted + %.3f\n', a, b);
+[R, P] = corrcoef(predicted_est, observed_est);
+r = R(1,2);
+yhat = polyval(p, predicted_est);
+SSres = sum((observed_est - yhat).^2);
+SStot = sum((observed_est - mean(observed_est)).^2);
+R2 = 1 - SSres/SStot;
+set(gca, 'FontSize', 24)   % axis tick labels
+xlim([-20,100]);
+ylim([-20,100]);
