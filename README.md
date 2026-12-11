@@ -309,7 +309,12 @@ The article and archived dataset should be cited when reusing these materials.
 
 ## 10. License
 
-The applicable data and code license must be confirmed before reuse.
+
+The data and analysis code provided in this repository are licensed under the [Creative Commons Attribution 4.0 International (CC BY 4.0) Licence](https://creativecommons.org/licenses/by/4.0/), consistent with the licence specified in the corresponding Zenodo record.
+
+Users are free to share, reproduce, adapt, and redistribute the data and code for any purpose, including commercial use, provided that appropriate credit is given, a link to the licence is provided, and any modifications are indicated.
+
+Third-party software and packages remain subject to their respective licences.
 
 ## 11. Contact
 
