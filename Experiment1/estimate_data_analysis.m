@@ -547,7 +547,7 @@ for i = subjects % Loop through all subjects
     pg_com_90 = [pg_com_90; pg_subject]; % Append the subject's pg values (including 0) to pg_all
 end
 
-%% re-structure data into 32 (subjects) * 8 (slants) representation for every viewing condition
+%% re-structure data into 25 (subjects) * 8 (slants) representation for every viewing condition
 % conditions : 
 % 1-2: texture only - 90cm/180cm
 % 3-4: stereo only - 90cm/180cm
@@ -599,7 +599,7 @@ for i = 1:num_chunks
     mean_perceptual_gain_mono90(i, 1:length(chunk2)) = chunk2;
     
 end
-
+%
 %3. stereo only 180
 % Extract the estimated slant and perceptual gain
 estimated_slant = concatenated_bino_180(:, 10);
@@ -910,42 +910,146 @@ for subj = subjects
     end
 end
 %%
-% 
-% l = number of subjects, 4 columns represent the conditions
-l = length(subjects); % Number of subjects
-conditions = {'90cm-30°', '90cm-60°', '180cm-30°', '180cm-60°'}; % Column labels
+%% Plot cue weights by slant and viewing distance
 
-% Calculate mean and standard error for each condition
-mean_weights = mean(weight_all, 1); % Mean across subjects for each condition
-std_weights = std(weight_all, 0, 1); % Standard deviation
-stderr_weights = std_weights / sqrt(l); % Standard error
+% Calculate mean and SEM across participants
+M = mean(weight_all, 1, 'omitnan');
 
-% Create the bar graph
-figure;
-bar(mean_weights, 'FaceColor', [0.2 0.2 0.8]); % Bar graph with blue bars
+SEM = std(weight_all, 0, 1, 'omitnan') ...
+    ./ sqrt(sum(~isnan(weight_all), 1));
+
+% Rows: 30 and 60 deg
+% Columns: 90 and 180 cm
+M = reshape(M, 2, 2);
+SEM = reshape(SEM, 2, 2);
+
+% Colors consistent with previous figures
+colors = [0.00 0.45 0.74;
+          0.85 0.33 0.10];
+
+figure('Color', 'w', 'Position', [100 100 500 400]);
+
 hold on;
 
-% Add error bars
-errorbar(1:4, mean_weights, stderr_weights, 'k', 'LineStyle', 'none', 'LineWidth', 1.5);
+% Grouped bar plot
+b = bar(M, 'grouped');
 
-% Customize the plot
-set(gca, 'XTick', 1:4, 'XTickLabel', conditions, 'FontSize', 12); % Add labels
-xlabel('Conditions', 'FontSize', 14);
-ylabel('Cue Weight (Slope Ratio)', 'FontSize', 14);
-title('Cue Weight Analysis', 'FontSize', 16);
-grid on;
+for d = 1:2
 
-% Display the plot
-hold off;
+    b(d).FaceColor = colors(d,:);
+    b(d).EdgeColor = 'none';
 
+    % Add error bars
+    errorbar(b(d).XEndPoints, M(:,d), SEM(:,d), ...
+        'k', 'LineStyle', 'none', ...
+        'LineWidth', 1.5, 'CapSize', 8, ...
+        'HandleVisibility', 'off');
+
+end
+
+% Reference line indicating equal cue weighting
+yline(0.5, '--k', 'LineWidth', 1.2, ...
+    'HandleVisibility', 'off');
+
+xticks([1 2]);
+xticklabels({'30°', '60°'});
+
+xlabel('Simulated slant');
+ylabel('Cue weight');
+
+legend(b, {'90 cm', '180 cm'}, ...
+    'Location', 'best', 'Box', 'off');
+
+set(gca, 'FontSize', 14, ...
+    'LineWidth', 1.2, 'TickDir', 'out');
+
+box off;
+
+% Export figure
+exportgraphics(gcf, 'Cue_weights.pdf', ...
+    'ContentType', 'vector');
 %% predicted gain and observed gain
-load('data_HLM.mat');
-sigma_0 = 20; % try 20 15 bestfit;
-gain_pre = sigma_0.^2./(sigma_0.^2 + tbl.threshold.^2);
-tbl.gain_pre = gain_pre;
-scatter(tbl.gain_pre,tbl.percept_gain);
+
+% Predicted gain vs. observed gain by cue condition and distance
+
+load('data_hlm_probit.mat');
+
+sigma_0 = 20;
+
+tbl.gain_pre = sigma_0.^2 ./ ...
+    (sigma_0.^2 + tbl.threshold.^2);
+
+% Identify cue conditions
+idx_mono = tbl.stereo == 0 & tbl.texture == 1;
+idx_bino = tbl.stereo == 1 & tbl.texture == 0;
+idx_com  = tbl.stereo == 1 & tbl.texture == 1;
+
+cue_idx = {idx_mono, idx_bino, idx_com};
+
+cue_labels = {'Texture only', 'Stereo only', 'Combined cues'};
+dist_labels = {'90 cm', '180 cm'};
+
+% Colors and marker shapes
+colors = [0.85 0.33 0.10;
+          0.00 0.45 0.74;
+          0.20 0.20 0.20];
+
+markers = {'o', 's', '^'};
+
+figure('Color', 'w', 'Position', [100 100 600 600]);
 hold on;
-plot(tbl.gain_pre,tbl.gain_pre);
+
+h = gobjects(6,1);
+labels = cell(6,1);
+
+k = 0;
+
+for c = 1:3
+    for d = 0:1
+
+        k = k + 1;
+
+        % Select cue condition and viewing distance
+        idx = cue_idx{c} & tbl.dist == d;
+
+        if d == 0
+            % Short distance: filled markers
+            facecolor = colors(c,:);
+        else
+            % Long distance: open markers
+            facecolor = 'none';
+        end
+
+        h(k) = scatter(tbl.gain_pre(idx), ...
+            tbl.percept_gain(idx), ...
+            45, markers{c}, ...
+            'MarkerEdgeColor', colors(c,:), ...
+            'MarkerFaceColor', facecolor, ...
+            'LineWidth', 1.2, ...
+            'MarkerFaceAlpha', 0.6);
+
+        labels{k} = sprintf('%s - %s', ...
+            cue_labels{c}, dist_labels{d+1});
+
+    end
+end
+
+% Identity line
+plot([0 1], [0 1], 'k--', ...
+    'LineWidth', 1.5, ...
+    'HandleVisibility', 'off');
+
+xlabel('Bayesian-predicted perceptual gain');
+ylabel('Observed perceptual gain');
+
+legend(h, labels, 'Location', 'best', 'Box', 'off');
+
+axis square;
+
+set(gca, 'FontSize', 14, ...
+    'LineWidth', 1.2, 'TickDir', 'out');
+
+box off;
 %% fitlme
 
 base_model_fml = 'percept_gain ~ dist+slant+stereo+texture+(1|sub)';
