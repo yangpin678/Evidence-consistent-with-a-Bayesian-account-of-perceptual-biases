@@ -305,8 +305,16 @@ Original participant-level experimental records are provided alongside processed
 
 ## 9. Citation
 
-Journal: Proceedings of the Royal Society B: Biological Sciences
-The article and archived dataset should be cited when reusing these materials.
+If you use the data, code, or other materials provided in this repository,
+please cite the original research article.
+
+### Research Article
+
+Yang, P., Saunders, J., Sun, E., & Chen, Z. (in press).
+Evidence consistent with a Bayesian account of perceptual biases:
+cue reliabilities influence mapping between actual and perceived 3D slant.
+*Proceedings of the Royal Society B: Biological Sciences*.
+https://doi.org/10.1098/rspb.2026.2871
 
 ## 10. License
 
